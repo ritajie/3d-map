@@ -20,13 +20,15 @@ topCam.up.set(0,0,-1);
 scene.background=new T.Color('#e3ede8').convertSRGBToLinear();
 scene.fog=new T.Fog(scene.background,1850,3700);
 const sun=new T.DirectionalLight(0xffefd3,1.37);
-sun.position.set(-326,1560,1280);sun.target.position.set(845,0,529);
+const radius=isTown?2720:1320;
+sun.target.position.set(W/2,0,H/2);
+sun.position.copy(sun.target.position).addScaledVector(new T.Vector3(-1171,1560,751),radius/1320);
 scene.add(sun,sun.target);
 sun.castShadow=true;
 sun.shadow.mapSize.set(4096,4096);
-Object.assign(sun.shadow.camera,{left:-1320,right:1320,top:1260,bottom:-1260,near:100,far:4700});
+Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius*.955,bottom:-radius*.955,near:100,far:radius*3.56});
 sun.shadow.bias=-0.00017;
-sun.shadow.normalBias=.58;
+sun.shadow.normalBias=isTown?1.15:.58;
 scene.add(new T.HemisphereLight(0xe3efff,0xf2dbca,.62));
 const mat=new T.MeshLambertMaterial({vertexColors:true});
 const noShadow=new T.MeshLambertMaterial({vertexColors:true});
@@ -93,7 +95,7 @@ function rod(a,b,r,s,c,n=6,m=mat){
  for(let i=0;i<n;i++){let j=(i+1)%n;face([lo[i],lo[j],hi[j],hi[i]],c,null,m)}
  face(hi,c,null,m);if(a[2]>.8)face(lo.reverse(),c,null,m)
 }
-const extent=3840, ox=-1075,oz=-1390;
+const extent=isTown?6960:3840, ox=W/2-extent/2,oz=H/2-extent/2;
 const land=document.createElement('canvas');
 land.width=land.height=4096;
 const g=land.getContext('2d',{willReadFrequently:true});
@@ -123,7 +125,7 @@ function finishGround(){
  g.putImageData(px,0,0);
  const tex=new T.CanvasTexture(land);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
  const soil=new T.Mesh(new T.PlaneGeometry(extent,extent),new T.MeshLambertMaterial({map:tex}));
- soil.rotation.x=-PI/2;soil.position.set(845,0,530);soil.receiveShadow=true;scene.add(soil);
+ soil.rotation.x=-PI/2;soil.position.set(W/2,0,H/2);soil.receiveShadow=true;scene.add(soil);
  const apron=new T.Mesh(new T.PlaneGeometry(38000,38000),new T.MeshLambertMaterial({color:rgb('#96a45f')}));
- apron.position.set(845,-1,530);apron.rotation.x=-PI/2;scene.add(apron)
+ apron.position.set(W/2,-1,H/2);apron.rotation.x=-PI/2;scene.add(apron)
 }

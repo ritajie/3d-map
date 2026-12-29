@@ -14,7 +14,7 @@ mkdir('public/assets');
 if(standalone)mkdir('offline');
 write('public/assets/three.min.js',lib);
 for(const name of maps){
-  const files=['shared/engine',name+'/config','shared/architecture','shared/vegetation',name+'/layout',name+'/street',name+'/land','shared/controls'];
+  const files=[name+'/config','shared/engine','shared/architecture','shared/vegetation',name+'/layout',name+'/street',name+'/land','shared/controls'];
   const js="requestAnimationFrame(()=>requestAnimationFrame(()=>{\n'use strict';\n"+files.map(s=>read('src/'+s+'.js').replace(/^export /gm,'')).join('\n')+'\n}));';
   new vm.Script(js);
   const alt=name==='town'?'village':'town';
