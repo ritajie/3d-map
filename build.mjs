@@ -43,3 +43,8 @@ for(const name of maps){
   console.log(name,'ready');
 }
 write('public/index.html',read('public/village/index.html').replaceAll('"../','"./'));
+
+// The courtyard includes its own renderer and generates all textures locally.
+mkdir('public/courtyard');
+fs.copyFileSync('src/courtyard/index.html','public/courtyard/index.html');
+if(standalone)fs.copyFileSync('src/courtyard/index.html','offline/courtyard-3d.html');
