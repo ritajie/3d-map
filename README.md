@@ -2,8 +2,8 @@
 
 把两张俯视图做成可以旋转、平移和缩放的微缩场景。对应的卫星图片以 WebP 格式保存，在点「原图」时加载。
 
-- [集镇地图](https://3d-map-021e62.gitlab.io/town/) 包括沿街集市、池塘、校园操场、田间公路和住宅区。
-- [村落地图](https://3d-map-021e62.gitlab.io/village/) 包括村庄、田地、林地和温室。
+- [集镇地图](https://ritajie.github.io/3d-map/town/) 包括沿街集市、池塘、校园操场、田间公路和住宅区。
+- [村落地图](https://ritajie.github.io/3d-map/village/) 包括村庄、田地、林地和温室。
 
 ## 操作
 
@@ -32,14 +32,8 @@ python3 -m http.server 8771 --bind 127.0.0.1 --directory public
 - layout.js 每栋房屋依次记录中心横坐标、纵坐标、屋脊长度、进深、顺时针角度和屋顶类型。坐标从图片左上角算起，村落采用 1690 × 1059，集镇采用 4449 × 2240。
 - 建筑和水岸按图手绘。高度、立面、树木、车辆和图片外的环境为示意，无法作为测绘数据使用。
 
-## 发布
+## GitHub Pages 发布
 
-GitHub 保存源码，GitLab 项目的默认分支触发 .gitlab-ci.yml 构建并发布 public/。两个仓库使用各自的远端，单独推送 GitHub 不会触发 GitLab Pages。
+在仓库 Settings → Pages 选择 GitHub Actions。推送 main 分支后，.github/workflows/pages.yml 会构建 public/ 并部署。也可以从 Actions 页面手动运行。
 
-```sh
-git remote add gitlab git@gitlab.com:luzhiyuan.deer/3d-map.git
-git push origin main
-git push gitlab main
-```
-
-已添加 gitlab 远端时可跳过第一行。Three.js r143 的 MIT 许可见 vendor/three-LICENSE。
+Three.js r143 的 MIT 许可见 vendor/three-LICENSE。
