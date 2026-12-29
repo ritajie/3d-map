@@ -29,13 +29,13 @@ src/town/street.js
       },
       "human_author": "ritajie <ritajie@users.noreply.github.com>",
       "custom_attributes": {
-        "tlab.session_started_at": "2026-12-29T08:37:06Z",
-        "tlab.token_usage.cache_read_tokens": "14751543",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.input_tokens": "185790",
+        "tlab.token_usage.input_tokens": "186192",
+        "tlab.token_usage.output_tokens": "47364",
+        "tlab.session_started_at": "2026-12-29T08:37:06Z",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
-        "tlab.token_usage.output_tokens": "47249",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":52,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,108073,22957,11471780,0],[1798542000,1095,620,1234836,0]]}"
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":53,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,108073,22957,11471780,0],[1798542000,1497,735,1441321,0]]}",
+        "tlab.token_usage.cache_read_tokens": "14958028"
       }
     }
   },
