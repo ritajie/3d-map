@@ -17,12 +17,12 @@ src/courtyard/index.html
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.session_started_at": "2026-12-29T11:01:02Z",
-        "tlab.token_usage.cache_read_tokens": "18862500",
+        "tlab.token_usage.output_tokens": "50901",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
-        "tlab.token_usage.output_tokens": "50710",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":48,\"state\":\"available\",\"buckets\":[[1798542000,89865,4012,1477526,0],[1798545600,71567,33914,4767110,0],[1798549200,34356,1538,2147031,0],[1798552800,60446,5221,8371114,0],[1798556400,50696,6025,2099719,0]]}",
-        "tlab.token_usage.input_tokens": "306930",
+        "tlab.token_usage.input_tokens": "307549",
+        "tlab.token_usage.cache_read_tokens": "18963663",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":49,\"state\":\"available\",\"buckets\":[[1798542000,89865,4012,1477526,0],[1798545600,71567,33914,4767110,0],[1798549200,34356,1538,2147031,0],[1798552800,60446,5221,8371114,0],[1798556400,51315,6216,2200882,0]]}",
+        "tlab.session_started_at": "2026-12-29T11:01:02Z",
         "tlab.token_usage.cache_creation_tokens": "0"
       }
     }
