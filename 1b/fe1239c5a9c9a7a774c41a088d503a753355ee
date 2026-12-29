@@ -39,13 +39,13 @@ src/fields/street.js
       },
       "human_author": "ritajie <ritajie@users.noreply.github.com>",
       "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":156,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,108073,22957,11471780,0],[1798542000,19680,5856,10759431,0],[1798545600,102572,17639,6387167,0]]}",
+        "tlab.token_usage.cache_read_tokens": "30663305",
+        "tlab.token_usage.input_tokens": "306947",
         "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.session_started_at": "2026-12-29T08:37:06Z",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":155,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,108073,22957,11471780,0],[1798542000,19680,5856,10759431,0],[1798545600,102210,17617,6283458,0]]}",
-        "tlab.token_usage.output_tokens": "70102",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
-        "tlab.token_usage.cache_read_tokens": "30559596",
-        "tlab.token_usage.input_tokens": "306585"
+        "tlab.token_usage.output_tokens": "70124"
       }
     }
   },
