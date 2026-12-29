@@ -2,6 +2,7 @@ const walls=['#efe0c8','#e6d4bc','#f3e9d6','#e6c9ac','#d9b393','#ede2cc','#dac0a
 const tiles=['#c06443','#b95538','#c57252','#aa5140','#cf7554','#b6573e','#a34d36','#bd6347'];
 const trims=['#a69883','#8c776d','#857067','#968675','#88776a'];
 function roof(x,z,a,w,d,h,rise,col,type,wall,frontColor=col){
+ obstacles.add(x,z,h+rise*.5,w,d,rise,a,true);
  const p=at(x,z,a),metal=type==='blue'||type==='gray';
  const W=w/2,D=d/2,hip=type==='hip'||type==='slate',R=hip?Math.max(2,W-D*.77):W;
  const A=p(-W,-D,h),B=p(W,-D,h),C=p(W,D,h),E=p(-W,D,h),L=p(-R,0,h+rise),F=p(R,0,h+rise);
@@ -127,6 +128,7 @@ function courtyard([x,z,w,d,angle,gate]){
 function greenhouse(x=278,z=530,a=.15){
  const p=at(x,z,a);
  const w=63,d=116,hh=10;
+ obstacles.add(x,z,13,w,d,26,a);
  patch(x,z,w,d,a,'#8c9365');
  for(let i=0;i<8;i++){
   const ang=t=>PI*(t/8),point=(i,z)=>p(-w*.5*cos(ang(i)),z,hh+sin(ang(i))*16);

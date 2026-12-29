@@ -6,8 +6,9 @@ function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294
 function range(a,b){return a+(b-a)*random()}
 function pick(a){return a[(a.length*random())|0]}
 const Q=(id)=>document.getElementById(id);
+const obstacles=createObstacles(spawn.unit);
 const canvas=Q('stage');
-const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false});
+const renderer=new T.WebGLRenderer({canvas,antialias:true,stencil:true,powerPreference:'high-performance',alpha:false});
 renderer.outputEncoding=T.sRGBEncoding;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -78,6 +79,7 @@ function face(points,c,shades=null,m=mat,uv=null){
 }
 function at(x,z,a=0){const ca=cos(a),sa=sin(a);return (u,v,h=0)=>[x+ca*u-sa*v,z+sa*u+ca*v,h]}
 function box(x,z,h,w,d,height,c,a=0,shade=1,m=mat){
+ if(h-height/2<spawn.unit*8)obstacles.add(x,z,h,w,d,height,a);
  const p=at(x,z,a),l=-w/2,r=w/2,f=-d/2,b=d/2,y=h-height/2,t=h+height/2;
  const bottom=[p(l,f,y),p(r,f,y),p(r,b,y),p(l,b,y)],top=[p(l,f,t),p(r,f,t),p(r,b,t),p(l,b,t)];
  face(top,c,null,m);
@@ -85,6 +87,9 @@ function box(x,z,h,w,d,height,c,a=0,shade=1,m=mat){
  if(y>1.2)face(bottom.reverse(),c,[.66,.66,.66,.66],m);
 }
 function rod(a,b,r,s,c,n=6,m=mat){
+ if(Math.min(a[2],b[2])<=0&&Math.abs(b[2]-a[2])>=5&&Math.hypot(b[0]-a[0],b[1]-a[1])<.2){
+   obstacles.add(a[0],a[1],(a[2]+b[2])/2,2*r,2*r,Math.abs(b[2]-a[2]));
+ }
  const v=b.map((x,i)=>x-a[i]),len=Math.hypot(...v);
  if(len<.001)return;
  const [dx,dz,dh]=v.map(x=>x/len),u=Math.hypot(dx,dz);
@@ -119,12 +124,40 @@ function spot(x,z,r,alpha=.53){
  g.save();g.translate(x,z);g.scale(r,r);
  const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba(27,34,12,'+alpha+')');gr.addColorStop(.6,'rgba(27,34,12,'+alpha*.5+')');gr.addColorStop(1,'rgba(27,34,12,0)');g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore();
 }
+// Fine sand and pebbles for the walking camera. The mipmaps average to
+// neutral from above, so distant fields keep their original colours.
+function groundDetail(){
+ const n=512,px=new Uint8Array(n*n*4);
+ for(let i=0;i<px.length;i+=4)px[i]=range(92,164);
+ for(let i=0;i<590;i++){
+   const x=Math.floor(random()*n),y=Math.floor(random()*n),r=range(.9,4.2);
+   const shade=range(-65,43);
+   for(let u=-4;u<=4;u++)for(let v=-3;v<=3;v++){
+     if(u*u+v*v*2>r*r)continue;
+     const k=4*(((y+v+n)%n)*n+(x+u+n)%n);
+     px[k]=clamp(px[k]+shade+(v<0?22:-9),0,255);
+   }
+ }
+ const tex=new T.DataTexture(px,n,n);
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.generateMipmaps=true;
+ tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;
+ tex.anisotropy=4;tex.needsUpdate=true;
+ return tex;
+}
 function finishGround(){
  const px=g.getImageData(0,0,4096,4096),data=px.data;
  for(let i=0;i<data.length;i+=4){let v=(random()-.5)*15;data[i]+=v;data[i+1]+=v;data[i+2]+=v}
  g.putImageData(px,0,0);
  const tex=new T.CanvasTexture(land);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
  const soil=new T.Mesh(new T.PlaneGeometry(extent,extent),new T.MeshLambertMaterial({map:tex}));
+ const detail=groundDetail();
+ soil.material.onBeforeCompile=shader=>{
+   shader.uniforms.grit={value:detail};
+   shader.uniforms.tilesPerEdge={value:extent/(spawn.unit*5.6)};
+   shader.fragmentShader='uniform sampler2D grit;\nuniform float tilesPerEdge;\n'+
+     shader.fragmentShader.replace('#include <map_fragment>',
+       '#include <map_fragment>\ndiffuseColor.rgb *= 0.56 + 0.88 * texture2D(grit, vUv*tilesPerEdge).r;');
+ };
  soil.rotation.x=-PI/2;soil.position.set(W/2,0,H/2);soil.receiveShadow=true;scene.add(soil);
  const apron=new T.Mesh(new T.PlaneGeometry(38000,38000),new T.MeshLambertMaterial({color:rgb('#96a45f')}));
  apron.position.set(W/2,-1,H/2);apron.rotation.x=-PI/2;scene.add(apron)

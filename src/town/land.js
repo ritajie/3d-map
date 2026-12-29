@@ -157,6 +157,7 @@ function within(x,z,poly){
  return inside
 }
 function pond(poly){
+ obstacles.shore(poly);
  const line=[...poly,poly[0]];
  const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
  const depth=g.createLinearGradient(left,top,right,bottom);depth.addColorStop(0,'#71ad86');depth.addColorStop(.49,'#449582');depth.addColorStop(1,'#367982');

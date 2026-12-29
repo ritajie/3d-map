@@ -124,6 +124,7 @@ function townTraffic() {
   // Fabric roofs, slender legs and a counter with three produce trays.
   function stand(x,z,east,col) {
     const a=A+(east?0:Math.PI), p=at(x,z,a);
+    obstacles.add(x,z,18,22,18,5,a,true);
     const b=(u,v,y,w,d,h,c)=>box(...p(u,v,y),w,d,h,c,a);
     occlude(x,z,19,14,a,.52,6);
     for(const side of [-1,1]){

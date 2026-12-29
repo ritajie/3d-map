@@ -71,6 +71,8 @@ function clump(x,z,h,r,d,H,c,detail=0,m=mat){
 function tree(x,z,H,big=true,slim=false){
  const c=pick(crowns),w=H*(slim?range(.15,.23):range(.26,.35)),trunk=pick(['#77573a','#67523b','#675039','#876b4d']);
  const r=H*.029,u=range(-r*1.55,r*1.55),v=range(-r,r);
+ obstacles.add(x+u*.25,z+v*.25,H*.36,r*2,r*2,H*.72);
+ obstacles.add(x+u,z+v,H*.69,w*1.6,w*1.6,H*.53,0,true);
  spot(x,z,w*1.42);rod([x,z,-.45],[x+u,z+v,H*.72],r,r*.55,trunk,6);
  const ht=H*(slim?.33:.295);
  clump(x+u,z+v,H-ht,w*.94,w*.9,ht,c,big?1:0);

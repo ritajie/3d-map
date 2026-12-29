@@ -1,9 +1,9 @@
 const modes=['three','plan','photoView'];
 let mode='three',width=innerWidth,height=innerHeight,ratio=width/height;
 const slope=2*Math.tan(camera.fov*rad/2);
-const preset=i=>{const [x,z,h,a,e,d]=scenes[i][2]();return{x,z,h,a:a*rad,e:e*rad,d}};
+const explorer=createExplorer();
 const orthoFit=()=>({x:W/2,z:H/2,a:0,h:0,e:PI/2,d:Math.max(W/ratio,H)*1.013/slope});
-let s=preset(0),goal={...s},persp={...s},mapV=orthoFit(),chosen=0,trackInitial=true,trackMap=true;
+let s=panorama(),goal={...s},persp={...s},mapV=orthoFit(),trackInitial=true,trackMap=true;
 let raf=0,prev=0,slow=false;
 const is3=()=>mode==='three';
 function limit(){
@@ -14,6 +14,7 @@ function limit(){
  if(!is3()){goal.e=PI/2;goal.a=0}
 }
 function draw(){
+ if(explorer.playing){explorer.draw();return}
  const {x,z,h,a,e,d}=s;
  const vh=slope*d,vw=vh*ratio;
  if(is3()){
@@ -22,6 +23,7 @@ function draw(){
    scene.fog.near=d+(isTown?Math.min(550,d*.17):225);scene.fog.far=d+(isTown?Math.max(1730,d*.68):1710);
    renderer.render(scene,camera)
  } else {
+   explorer.locate(width/2-x*height/vh,height/2-z*height/vh,height/vh);
    const plane=mode==='plan'?Q('bounds'):Q('source');
    Object.assign(plane.style,{width:W*height/vh+'px',height:H*height/vh+'px',left:width/2-x*height/vh+'px',top:height/2-z*height/vh+'px'});
    if(mode==='plan'){
@@ -48,15 +50,16 @@ function update(now){
  if(keep)raf=requestAnimationFrame(update);else slow=false
 }
 function request(smooth=false){
+ if(explorer.playing)return;
  limit();slow=smooth;if(!raf){prev=performance.now();raf=requestAnimationFrame(update)}
 }
 function manual(){if(is3())trackInitial=false;else trackMap=false}
 function resize(){
  width=innerWidth;height=innerHeight;ratio=width/height;
  camera.aspect=ratio;camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2,Math.sqrt(4900000/(width*height))));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2,Math.sqrt((explorer.playing?2300000:4900000)/(width*height))));
  renderer.setSize(width,height,false);
- if(trackInitial)persp=preset(chosen);
+ if(trackInitial)persp=panorama();
  if(trackMap)mapV=orthoFit();
  if(is3()&&trackInitial||!is3()&&trackMap){
   goal={...(is3()?persp:mapV)};s={...goal}
@@ -64,8 +67,8 @@ function resize(){
  limit();draw()
 }
 function setMode(m){
- closeSpots();if(m===mode)return;
  if(is3())persp={...goal};else mapV={...goal};
+ cancelAnimationFrame(raf);raf=0;slow=false;ptr.clear();canvas.classList.remove('drag');
  mode=m;
  if(m==='photoView'&&!Q('source').getAttribute('src'))Q('source').src=Q('source').dataset.src;
  goal={...(is3()?persp:mapV)};s={...goal};
@@ -74,27 +77,23 @@ function setMode(m){
  Q('hint').textContent=is3()?'左键旋转':'拖动平移';
  Q('panHint').hidden=!is3();Q('panHint').nextElementSibling.hidden=!is3();
  Q('touchHint').textContent=is3()?'单指旋转 · 双指平移缩放':'单指平移 · 双指缩放';
- Q('place').textContent=is3()?scenes[chosen][0]:mode==='plan'?'模型俯视':'卫星原图';
- draw()
+ explorer.show(explorer.active&&is3());
+ if(explorer.playing)explorer.distance(1);
+ resize();
 }
-function selectScene(i){
- closeSpots();setMode('three');chosen=i;
- Q('place').textContent=scenes[i][0];trackInitial=true;
- Array.from(Q('spots').children).forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
- goal=preset(i);s.a=goal.a+Math.atan2(sin(s.a-goal.a),cos(s.a-goal.a));
+function toggleExplore(){
+ if(explorer.active)explorer.end();else explorer.start();
+ setMode('three');
+}
+Q('explore').onclick=toggleExplore;
+modes.forEach(m=>Q(m).onclick=()=>{if(mode!==m)setMode(m)});
+function reset(){
+ if(explorer.playing){explorer.reset();explorer.distance(1);return}
+ if(is3()){
+   trackInitial=true;goal=panorama();s.a=goal.a+Math.atan2(sin(s.a-goal.a),cos(s.a-goal.a));
+ }else{goal=orthoFit();trackMap=true}
  request(true)
 }
-function closeSpots(){Q('spots').hidden=true;Q('choose').setAttribute('aria-expanded','false')}
-scenes.forEach(([name,icon],i)=>{
- let b=document.createElement('button');
- b.innerHTML='<svg><use href="#'+icon+'"/></svg>'+name+'<svg class="tick"><use href="#tick"/></svg>';
- b.setAttribute('aria-current',String(!i));b.onclick=()=>selectScene(i);Q('spots').append(b)
-});
-Q('choose').onclick=()=>{const e=Q('spots').hidden;Q('spots').hidden=!e;Q('choose').setAttribute('aria-expanded',String(e))};
-document.addEventListener('pointerdown',e=>{if(!Q('scenes').contains(e.target))closeSpots()});
-document.addEventListener('focusin',e=>{if(!Q('scenes').contains(e.target))closeSpots()});
-modes.forEach(m=>Q(m).onclick=()=>setMode(m));
-function reset(){if(is3())selectScene(0);else{goal=orthoFit();trackMap=true;request(true)}}
 function point(x,y){
  let {x:cx,z:cz,a,e,d}=goal,dx=(x-width/2)/height*slope,dy=(y-height/2)/height*slope;
  const f=is3()?d/Math.max(.21,sin(e)+dy*cos(e)):d;
@@ -107,6 +106,7 @@ function move(dx,dy){
  goal.z-=k*(-sin(a)*dx+cos(a)*dy/sin(e));manual();request()
 }
 function zoom(factor,x=width/2,y=height/2){
+ if(explorer.playing){explorer.distance(factor);return}
  let p=point(x,y);
  goal.d*=factor;limit();
  let q=point(x,y);
@@ -130,7 +130,7 @@ for(let e of ['fullscreenchange','webkitfullscreenchange'])document.addEventList
 const ptr=new Map();let dragPan=false;
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
- if(ptr.size>=2)return;
+ if(ptr.size>=2||document.pointerLockElement===canvas)return;
  canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
  dragPan=e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey;
  canvas.classList.add('drag');
@@ -144,8 +144,9 @@ canvas.onpointermove=e=>{
     const [x2,y2]=[...ptr.entries()].find(([id])=>id!==e.pointerId)[1];
     const d0=Math.hypot(old[0]-x2,old[1]-y2),d1=Math.hypot(x-x2,y-y2);
     if(d0>4&&d1>4)zoom(d0/d1,(x+x2)/2,(y+y2)/2);
-    move(dx/2,dy/2)
- }else if(dragPan||!is3()||e.shiftKey){move(dx,dy)}
+    if(!explorer.playing)move(dx/2,dy/2)
+ }else if(explorer.playing){explorer.look(dx,dy,e.pointerType==='touch')}
+ else if(dragPan||!is3()||e.shiftKey){move(dx,dy)}
  else{
    goal.a-=dx*3.25/Math.max(470,Math.min(width,height*1.66));
    goal.e+=dy*2.14/Math.max(440,height);manual();request()
@@ -159,12 +160,17 @@ canvas.addEventListener('wheel',e=>{
  zoom(Math.exp(clamp(delta*(e.ctrlKey?.007:.00155),-.35,.35)),e.clientX,e.clientY)
 },{passive:false});
 canvas.ondblclick=e=>{
+ if(explorer.playing)return;
  let [x,z]=point(e.clientX,e.clientY);goal.x=x;goal.z=z;goal.d*=.57;manual();request(true)
 };
 addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='KeyE'||(e.key==='Escape'&&explorer.active&&!document.pointerLockElement)){
+   e.preventDefault();if(!e.repeat)toggleExplore();return;
+ }
+ if(explorer.playing&&explorer.key(e)){e.preventDefault();return}
  const key=e.key.toLowerCase();
- const action={arrowup:()=>move(0,46),arrowdown:()=>move(0,-46),arrowleft:()=>move(46,0),arrowright:()=>move(-46,0),'+':()=>zoom(.8),'=':()=>zoom(.8),'-':()=>zoom(1.25),'r':reset,'escape':closeSpots}[key];
+ const action={arrowup:()=>move(0,46),arrowdown:()=>move(0,-46),arrowleft:()=>move(46,0),arrowright:()=>move(-46,0),'+':()=>zoom(.8),'=':()=>zoom(.8),'-':()=>zoom(1.25),'r':reset}[key];
  if(action){e.preventDefault();action()}
 });
 addEventListener('resize',resize);

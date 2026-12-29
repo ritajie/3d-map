@@ -1,10 +1,5 @@
 const W=1802,H=992,isTown=false;
 const A=4*Math.PI/180,ground=(u,v)=>[u,v];
 const overview=()=>clamp(1660/ratio,715,1220)/slope;
-const scenes=[
- ['田园全景','cube',()=>[844,471,12,11,42,overview()]],
- ['光伏屋顶','house',()=>[537,415,24,-24,32,645]],
- ['沿街小院','house',()=>[910,364,18,66,21,700]],
- ['田边大棚','shed',()=>[1486,319,14,35,31,714]],
- ['林间农田','field',()=>[1124,740,21,-32,29,790]]
-];
+const panorama=()=>({x:844,z:471,h:12,a:11*rad,e:42*rad,d:overview()});
+const spawn={x:733,z:376,yaw:-95.37,unit:6.5};
