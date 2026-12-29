@@ -55,6 +55,7 @@ function request(smooth=false){
 }
 function manual(){if(is3())trackInitial=false;else trackMap=false}
 function resize(){
+ cancelPlacement();
  width=innerWidth;height=innerHeight;ratio=width/height;
  camera.aspect=ratio;camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2,Math.sqrt((explorer.playing?2300000:4900000)/(width*height))));
@@ -67,6 +68,7 @@ function resize(){
  limit();draw()
 }
 function setMode(m){
+ cancelPlacement();
  if(is3())persp={...goal};else mapV={...goal};
  cancelAnimationFrame(raf);raf=0;slow=false;ptr.clear();canvas.classList.remove('drag');
  mode=m;
@@ -85,7 +87,93 @@ function toggleExplore(){
  if(explorer.active)explorer.end();else explorer.start();
  setMode('three');
 }
-Q('explore').onclick=toggleExplore;
+// Use the *rendered* camera, even halfway through a pan or zoom. In a tilted
+// view, the ground directly under a roof is closer than the far side of it.
+const picker=new T.Raycaster(),groundPlane=new T.Plane(new T.Vector3(0,1,0),0);
+function pickStart(px,py){
+ const scale=slope*s.d/height;
+ let x,z;
+ if(is3()){
+   camera.updateMatrixWorld();
+   picker.setFromCamera(new T.Vector2(px*2/width-1,1-py*2/height),camera);
+   const ray=picker.ray,hit=ray.intersectPlane(groundPlane,new T.Vector3());
+   if(!hit||hit.x<0||hit.x>W||hit.z<0||hit.z>H)return null;
+   const high=ray.at(Math.max(0,(160-camera.position.y)/ray.direction.y),new T.Vector3());
+   const t=obstacles.ray([high.x,high.z,high.y],[hit.x,hit.z,0]);
+   high.lerp(hit,t);x=high.x;z=high.z;
+ }else{
+   x=s.x+(px-width/2)*scale;z=s.z+(py-height/2)*scale;
+ }
+ const spot=findStart(x,z,s.a);
+ if(!spot)return null;
+ let left,top;
+ if(is3()){
+   const v=new T.Vector3(spot.x,0,spot.z).project(camera);
+   left=(1+v.x)*width/2;top=(1-v.y)*height/2;
+ }else{
+   left=width/2+(spot.x-s.x)/scale;top=height/2+(spot.z-s.z)/scale;
+ }
+ if(left<0||left>width||top<0||top>height)return null;
+ return {...spot,left,top,adjusted:Math.hypot(left-px,top-py)>3};
+}
+const exploreButton=Q('explore'),pin=Q('dropPin'),hint=Q('dropHint');
+let placement=null,skipClick=false;
+function previewPlacement(e){
+ const x=e.clientX,y=e.clientY;
+ const target=document.elementFromPoint(x,y);
+ const spot=target===canvas?pickStart(x,y):null;
+ const left=spot?.left??x,top=spot?.top??y;
+ pin.hidden=hint.hidden=target!==canvas;
+ pin.classList.toggle('invalid',!spot);
+ pin.style.left=left+'px';pin.style.top=top+'px';
+ hint.style.left=clamp(left,86,width-86)+'px';
+ hint.style.top=(top<95?top+31:top-66)+'px';
+ hint.textContent=!spot?'这里无法落脚':spot.adjusted?'松开从附近空地出发':'松开从这里出发';
+ return spot;
+}
+function cancelPlacement(){
+ if(!placement)return;
+ const {id}=placement;
+ placement=null;
+ document.body.classList.remove('placing');
+ pin.hidden=hint.hidden=true;
+ if(exploreButton.hasPointerCapture(id))exploreButton.releasePointerCapture(id);
+}
+exploreButton.onpointerdown=e=>{
+ if(e.button!==0||e.isPrimary===false||placement)return;
+ skipClick=false;
+ if(explorer.active||ptr.size)return;
+ placement={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+ exploreButton.setPointerCapture(e.pointerId);
+};
+exploreButton.onpointermove=e=>{
+ if(!placement||placement.id!==e.pointerId)return;
+ if(!placement.drag){
+   if(Math.hypot(e.clientX-placement.x,e.clientY-placement.y)<6)return;
+   placement.drag=skipClick=true;
+   document.body.classList.add('placing');
+   if(raf){cancelAnimationFrame(raf);raf=0;goal={...s};slow=false}
+ }
+ previewPlacement(e);
+};
+exploreButton.onpointerup=e=>{
+ if(!placement||placement.id!==e.pointerId)return;
+ const spot=placement.drag?previewPlacement(e):null;
+ cancelPlacement();
+ if(spot){
+   explorer.start({x:spot.x,z:spot.z,yaw:startHeading(spot,s.a)});
+   setMode('three');
+ }
+};
+exploreButton.onpointercancel=exploreButton.onlostpointercapture=e=>{
+ if(placement?.id===e.pointerId)cancelPlacement();
+};
+addEventListener('blur',cancelPlacement);
+exploreButton.onclick=e=>{
+ // A captured pointer can still synthesize a click after a drop.
+ if(skipClick&&e.detail){skipClick=false;return}
+ toggleExplore();
+};
 modes.forEach(m=>Q(m).onclick=()=>{if(mode!==m)setMode(m)});
 function reset(){
  if(explorer.playing){explorer.reset();explorer.distance(1);return}
@@ -130,7 +218,7 @@ for(let e of ['fullscreenchange','webkitfullscreenchange'])document.addEventList
 const ptr=new Map();let dragPan=false;
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
- if(ptr.size>=2||document.pointerLockElement===canvas)return;
+ if(placement||ptr.size>=2||document.pointerLockElement===canvas)return;
  canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
  dragPan=e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey;
  canvas.classList.add('drag');
@@ -156,6 +244,7 @@ function release(e){ptr.delete(e.pointerId);if(!ptr.size)canvas.classList.remove
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
 canvas.addEventListener('wheel',e=>{
  e.preventDefault();
+ if(placement)return;
  let delta=e.deltaY*(e.deltaMode===1?17:e.deltaMode===2?280:1);
  zoom(Math.exp(clamp(delta*(e.ctrlKey?.007:.00155),-.35,.35)),e.clientX,e.clientY)
 },{passive:false});
@@ -165,6 +254,10 @@ canvas.ondblclick=e=>{
 };
 addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(placement){
+   if(e.key==='Escape'){skipClick=true;cancelPlacement();e.preventDefault()}
+   return;
+ }
  if(e.code==='KeyE'||(e.key==='Escape'&&explorer.active&&!document.pointerLockElement)){
    e.preventDefault();if(!e.repeat)toggleExplore();return;
  }

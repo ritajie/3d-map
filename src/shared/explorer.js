@@ -4,9 +4,10 @@ function createMotion(){
  const U=spawn.unit,r=.305*U,body=1.78*U;
  const p={};
  let queued=0,grace=0;
- function reset(){
-   Object.assign(p,{x:spawn.x,z:spawn.z,h:0,yaw:spawn.yaw*rad,facing:spawn.yaw*rad,
-     vx:0,vz:0,vy:0,air:false,speed:0,floor:0,edge:0});
+ function reset(origin=spawn){
+   const h=obstacles.floor(origin.x,origin.z,0,r);
+   Object.assign(p,{x:origin.x,z:origin.z,h,yaw:origin.yaw*rad,facing:origin.yaw*rad,
+     vx:0,vz:0,vy:0,air:false,speed:0,floor:h,edge:0});
    queued=0;grace=.09;
  }
  function jump(){queued=.13}
@@ -124,19 +125,86 @@ function createSunShadow(parent,model){
  };
 }
 
+// Start selection and the running game use the same camera clearance test.
+const initialPitch=13*rad,initialZoom=4.15;
+function cameraReach(x,z,h,pivot,vx,vz,vy,zoom){
+ const U=spawn.unit,d=zoom*U;
+ const destination=[x+vx*d,z+vz*d,pivot+vy*d];
+ const upper=obstacles.ray([x,z,pivot],destination,U*.14);
+ const lower=obstacles.ray([x,z,h+U*.26],destination,U*.08);
+ return zoom*Math.min(upper,lower);
+}
+
+// Return image coordinates so previews and actual drops use the same location.
+function findStart(x,z,preferred=0){
+ if(!Number.isFinite(x)||!Number.isFinite(z)||x<0||z<0||x>W||z>H)return null;
+ const U=spawn.unit,r=.305*U,body=1.78*U;
+ const inBounds=(a,b)=>a>=r&&a<=W-r&&b>=r&&b<=H-r;
+ function walkable(a,b){
+   if(!inBounds(a,b)||!obstacles.clear(a,b,0,r,body))return false;
+   const h=obstacles.floor(a,b,0,r);
+   if(h&&!obstacles.clear(a,b,h,r,body))return false;
+   // Avoid tiny gaps between a wall, a parked car or a row of trees.
+   for(let i=0;i<8;i++){
+     const angle=i*TAU/8,dx=U*cos(angle),dz=U*sin(angle);
+     if(!inBounds(a+dx,b+dz))continue;
+     const [u,v]=obstacles.move(a,b,dx,dz,h,r,body);
+     if(inBounds(u,v)&&(u-a)**2+(v-b)**2>=(.8*U)**2){
+       return startHeading({x:a,z:b},preferred,true)!==null;
+     }
+   }
+   return false;
+ }
+ if(walkable(x,z))return {x,z};
+ // Deterministic half-metre rings, with roughly equal spacing around each.
+ // Refine the first walkable ring inward to avoid snapping by a full step.
+ for(let i=1;i<=22;i++){
+   let nearest=null,dist=i*.5;
+   const count=8*i;
+   for(let j=0;j<count;j++){
+     const a=j*TAU/count,dx=cos(a)*U,dz=sin(a)*U;
+     if(!walkable(x+dx*dist,z+dz*dist))continue;
+     for(let step=.25;step>=.03125;step/=2){
+       if(dist>=step&&walkable(x+dx*(dist-step),z+dz*(dist-step)))dist-=step;
+     }
+     nearest={x:x+dx*dist,z:z+dz*dist};
+   }
+   if(nearest)return nearest;
+ }
+ return null;
+}
+
+// Prefer the viewing direction of the map, but leave room for the chase
+// camera behind the walker and a clear path in front when near a wall.
+function startHeading({x,z},preferred,checkOnly=false){
+ const U=spawn.unit,h=obstacles.floor(x,z,0,.305*U),c=cos(initialPitch);
+ let best=-Infinity,yaw=null;
+ for(let i=0;i<24;i++){
+   const a=preferred+i*TAU/24,dx=sin(a),dz=cos(a);
+   const behind=cameraReach(x,z,h,h+1.42*U,dx*c,dz*c,sin(initialPitch),initialZoom);
+   if(behind<1.2)continue;
+   if(checkOnly)return a/rad;
+   const ahead=obstacles.ray([x,z,h+U],[x-dx*5*U,z-dz*5*U,h+U],.3*U);
+   const score=behind/initialZoom*2+ahead+.4*cos(a-preferred);
+   if(score>best){best=score;yaw=a/rad}
+   if(i===0&&behind===initialZoom&&ahead===1)break;
+ }
+ return yaw;
+}
+
 function createExplorer(){
  const U=spawn.unit,sim=createMotion(),p=sim.p,keys=new Set();
  const cam=new T.PerspectiveCamera(55,1,.035*U,12000);
  const group=new T.Group();
  const limitZoom=d=>clamp(d,2.8,6.6);
- let hero,sky,shadow,project,radar,playing=false,active=false;
+ let hero,sky,shadow,project,radar,playing=false,active=false,origin=spawn;
  let pitch,zoom,boom,lift,frame=0,previous=0,stickId=null,stickX=0,stickY=0;
  const stick=Q('stick'),jump=Q('jump');
  Q('lockHint').hidden=!canvas.requestPointerLock;
  const down=code=>keys.has(code)?1:0;
  function reset(){
-   sim.reset();stopInput();
-   pitch=13*rad;zoom=4.15;boom=zoom;lift=0;
+   sim.reset(origin);stopInput();
+   pitch=initialPitch;zoom=initialZoom;boom=zoom;lift=p.floor;
  }
  function stopInput(){
    keys.clear();stickId=null;stickX=stickY=0;
@@ -150,10 +218,11 @@ function createExplorer(){
    project=createSunShadow(group,hero.root);
    group.add(hero.root,sky,shadow);group.visible=false;scene.add(group);
  }
- function start(){
+ function start(location){
+   origin=location||spawn;
    initialise();active=true;reset();
  }
- function end(){active=false}
+ function end(){active=false;origin=spawn}
  function locate(px,py,scale){
    const mark=Q('location');
    mark.hidden=!active||playing;
@@ -174,8 +243,8 @@ function createExplorer(){
    Q('edgeMessage').hidden=true;Q('location').hidden=true;
    Q('explore').setAttribute('aria-pressed',String(active));
    Q('exploreLabel').textContent=active?'退出探索':'步行探索';
-   Q('explore').title=active?'退出探索 (E)':'生成小人，进入第三人称探索 (E)';
-   const label=on?'回到出生点':'恢复初始视角';
+   Q('explore').title=active?'退出探索 (E)':'拖到地图上选择起点，或点击从主路出发 (E)';
+   const label=on?'回到步行起点':'恢复初始视角';
    Q('reset').title=label+' (R)';Q('reset').setAttribute('aria-label',label);
    canvas.setAttribute('aria-label',on?'第三人称探索，WASD 移动，Shift 奔跑，空格跳跃，拖动转向，E 退出。':'三维地图，拖动旋转，右键拖动平移，滚轮缩放，双击靠近。方向键可平移。');
    if(on)canvas.focus({preventScroll:true});
@@ -194,10 +263,7 @@ function createExplorer(){
    lift+=(p.floor+.4*(p.h-p.floor)-lift)*(1-Math.exp(-dt*17));
    const pivot=lift+U*1.42,tilt=Math.max(pitch,Math.asin(clamp((.18*U-pivot)/(zoom*U),-1,0)));
    const vx=ax*cos(tilt),vz=az*cos(tilt),vy=sin(tilt);
-   const destination=[p.x+vx*zoom*U,p.z+vz*zoom*U,pivot+vy*zoom*U];
-   const upper=obstacles.ray([p.x,p.z,pivot],destination,U*.14);
-   const lower=obstacles.ray([p.x,p.z,p.h+U*.26],destination,U*.08);
-   const max=zoom*Math.min(upper,lower);
+   const max=cameraReach(p.x,p.z,p.h,pivot,vx,vz,vy,zoom);
    // Pull in immediately at a wall. Ease back out to avoid abrupt jumps.
    boom=Math.min(max,boom+(zoom-boom)*(1-Math.exp(-dt*8)));
    hero.root.visible=boom>.94;
