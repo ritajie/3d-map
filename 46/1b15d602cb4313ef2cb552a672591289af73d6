@@ -41,12 +41,12 @@ vendor/three.min.js
       },
       "human_author": "ritajie <ritajie@users.noreply.github.com>",
       "custom_attributes": {
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":41,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,98328,22560,10457735,0]]}",
+        "tlab.token_usage.cache_read_tokens": "12502662",
+        "tlab.token_usage.input_tokens": "174950",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.cache_read_tokens": "12308536",
-        "tlab.token_usage.output_tokens": "46151",
-        "tlab.token_usage.input_tokens": "173650",
+        "tlab.token_usage.output_tokens": "46232",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":40,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,97028,22479,10263609,0]]}",
         "tlab.session_started_at": "2026-12-29T08:37:06Z"
       }
     }
