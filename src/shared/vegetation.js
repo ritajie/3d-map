@@ -7,8 +7,8 @@ const beds=[
  ['#656f3b','#487946','#639148','#729245','#548447'],
  ['#967545','#b38b51','#c29a5b','#bf995a','#ad8247']
 ];
-function field(u,v,w,d,type,step,detail=true,horizontal=false){
- const c=beds[type],cb=pick(c.slice(1)),yaw=A+(horizontal?PI/2:0),pt=at(...ground(u,v),yaw);
+function field(u,v,w,d,type,step,detail=true,horizontal=false,angle=A){
+ const c=beds[type],cb=pick(c.slice(1)),yaw=angle+(horizontal?PI/2:0),pt=at(...ground(u,v),yaw);
  if(horizontal)[w,d]=[d,w];
  const n=Math.max(1,Math.floor(w/step));step=w/n;
  patch(...ground(u,v),w+3,d+3,yaw,'#a99a5d');

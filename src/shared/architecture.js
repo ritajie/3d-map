@@ -1,15 +1,16 @@
 const walls=['#efe0c8','#e6d4bc','#f3e9d6','#e6c9ac','#d9b393','#ede2cc','#dac0a3','#e3c6a7'];
 const tiles=['#c06443','#b95538','#c57252','#aa5140','#cf7554','#b6573e','#a34d36','#bd6347'];
 const trims=['#a69883','#8c776d','#857067','#968675','#88776a'];
-function roof(x,z,a,w,d,h,rise,col,type,wall){
+function roof(x,z,a,w,d,h,rise,col,type,wall,frontColor=col){
  const p=at(x,z,a),metal=type==='blue'||type==='gray';
- const W=w/2,D=d/2,hip=type==='hip',R=hip?Math.max(2,W-D*.77):W;
+ const W=w/2,D=d/2,hip=type==='hip'||type==='slate',R=hip?Math.max(2,W-D*.77):W;
  const A=p(-W,-D,h),B=p(W,-D,h),C=p(W,D,h),E=p(-W,D,h),L=p(-R,0,h+rise),F=p(R,0,h+rise);
  const m=metal?metalMat:tileMat,us=metal?26:18,vs=metal?28:21;
  const l=Math.sqrt(rise*rise+D*D)/vs;
  for(const s of [-1,1]){
   const quad=s===-1?[A,B,F,L]:[C,E,L,F];
-  face(quad,col,null,m,[[0,0],[w/us,0],[(W+R)/us,l],[(W-R)/us,l]]);
+  const slopeColor=s===1?frontColor:col;
+  face(quad,slopeColor,null,m,[[0,0],[w/us,0],[(W+R)/us,l],[(W-R)/us,l]]);
   if(hip){
    face(s===-1?[E,A,L]:[B,C,F],col,null,m,[[0,0],[d/us,0],[D/us,l]]);
    for(const t of [-1,1])rod(p(s*W,t*D,h+.14),p(s*R,0,h+rise+.18),.95,1.2,tint(col,.94))
@@ -19,8 +20,8 @@ function roof(x,z,a,w,d,h,rise,col,type,wall){
    face(triangle,wall,[.86,.86,.77]);
    for(const t of [-1,1])rod(p(side,t*D,h-.02),p(side,0,h+rise),metal?.5:.75,metal?.46:.68,tint(col,.86),5)
   }
-  box(...p(0,s*(D-.42),h-.68),w+.2,1.5,1.42,tint(col,.50),a);
-  if(!metal)box(...p(0,s*(D-.1),h-.15),w+.2,1,1,tint(col,1.07),a)
+  box(...p(0,s*(D-.42),h-.68),w+.2,1.5,1.42,tint(slopeColor,.50),a);
+  if(!metal)box(...p(0,s*(D-.1),h-.15),w+.2,1,1,tint(slopeColor,1.07),a)
  }
  rod(p(-R-.55,0,h+rise+.22),p(R+.55,0,h+rise+.22),metal?.67:1.26,metal?.67:1.26,tint(col,1.04),8);
  if(type==='solar'){
@@ -32,11 +33,11 @@ function roof(x,z,a,w,d,h,rise,col,type,wall){
   }
  }
 }
-function home([x,z,w,d,ang,kind]){
- const a=ang*rad,p=at(x,z,a),small=w<60||d<32,metal=['gray','blue'].includes(kind),flat=kind==='flat',hip=kind==='hip';
+function home([x,z,w,d,ang,kind,frontColor]){
+ const a=ang*rad,p=at(x,z,a),small=w<60||d<32,metal=['gray','blue'].includes(kind),flat=kind==='flat',hip=kind==='hip'||kind==='slate';
  const h=(small?range(19,24):metal?range(24,28):hip?36:range(28,34));
  const rise=Math.min(d*.24,metal?6:hip?20:15)*(metal?.78:1);
- const wall=pick(walls),color=kind==='blue'?pick(['#466b9c','#517ea9','#34649e','#42668e']):kind==='gray'?pick(['#9fa6a4','#91a1a6','#9b9fa4','#84939c']):pick(tiles);
+ const wall=pick(walls),color=kind==='slate'?'#515359':kind==='blue'?pick(['#466b9c','#517ea9','#34649e','#42668e']):kind==='gray'?pick(['#9fa6a4','#91a1a6','#9b9fa4','#84939c']):pick(tiles);
  const trim=pick(trims),step=small?1.4:2.2;
  const W=w-(small?2.5:4.6),D=d-(small?3:5),b=(u,v,y,wx,dz,dy,c)=>box(...p(u,v,y),wx,dz,dy,c,a);
  occlude(x,z,W,D,a,.86,9);
@@ -48,7 +49,7 @@ function home([x,z,w,d,ang,kind]){
    for(let s of [-1,1]){
     b(0,s*(d/2-.6),h+1.8,w,1.3,3.3,wall);b(s*(w/2-.55),0,h+1.8,1.3,d,3.3,wall);
    }
- }else roof(x,z,a,w,d,h,rise,color,kind,wall);
+ }else roof(x,z,a,w,d,h,rise,color,kind,wall,frontColor);
  const count=small?Math.max(1,Math.floor(W/16)):Math.max(3,Math.round(W/20)),space=W/count,door=small?0:Math.floor(count/2);
  const doorColor=pick(['#73402d','#53403a','#934033','#75513d','#3b544e','#613e31']),glass=pick(['#3d5256','#52676a','#3d5158','#415d66']);
  for(let s of [1,-1]){
@@ -88,7 +89,7 @@ function home([x,z,w,d,ang,kind]){
   }
  }
  if(!small&&!flat&&!metal&&random()<.39){
-    const u=pick([-1,1])*(W/2-8),v=-D*.19,Y=h+rise-.9;
+    const u=pick([-1,1])*(hip?Math.max(0,w/2-d*.385-3):W/2-8),v=-D*.19,Y=h+rise-.9;
     b(u,v,Y,4.5,4.6,13.5,'#98614c');b(u,v,Y+6.7,5.7,5.8,1.2,'#775a4c');b(u,v,Y+7.4,3.7,3.5,.37,'#493e35')
  }
 }
@@ -123,10 +124,10 @@ function courtyard([x,z,w,d,angle,gate]){
    }
  }
 }
-function greenhouse(){
- const p=at(278,530,.15);
+function greenhouse(x=278,z=530,a=.15){
+ const p=at(x,z,a);
  const w=63,d=116,hh=10;
- patch(278,530,w,d,.15,'#8c9365');
+ patch(x,z,w,d,a,'#8c9365');
  for(let i=0;i<8;i++){
   const ang=t=>PI*(t/8),point=(i,z)=>p(-w*.5*cos(ang(i)),z,hh+sin(ang(i))*16);
   face([point(i,-d/2),point(i+1,-d/2),point(i+1,d/2),point(i,d/2)],'#c0d2cc',[.87,.93,.95,.90]);
@@ -138,12 +139,12 @@ function greenhouse(){
   }
  }
  for(let r of [-1,1]){
-   box(...p(0,r*d/2,hh/2),w,.8,hh,'#b5c8c3',.15);
-   box(...p(r*w/2,0,hh/2),.8,d,hh,'#b5c8c3',.15);
-   box(...p(0,r*(d/2+.54),7),14,.58,14,'#7e8f88',.15);
+   box(...p(0,r*d/2,hh/2),w,.8,hh,'#b5c8c3',a);
+   box(...p(r*w/2,0,hh/2),.8,d,hh,'#b5c8c3',a);
+   box(...p(0,r*(d/2+.54),7),14,.58,14,'#7e8f88',a);
    for(let z=-d/2;z<d/2+.4;z+=d/7)rod(p(r*w*.5,z,0),p(r*w*.5,z,hh),.65,.65,'#8b8e81',5)
  }
- occlude(278,530,w,d,.15,.6,6)
+ occlude(x,z,w,d,a,.6,6)
 }
 function nursery(){
  const a=8.5*rad,p=at(592,391,a);
