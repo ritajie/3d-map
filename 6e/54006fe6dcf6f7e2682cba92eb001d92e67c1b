@@ -1,0 +1,50 @@
+src/courtyard/index.html
+  s_48c54f187652d7::t_11d57527f478c5 112,114,116,151,153,188,190,192,199,201,214,217,251,253,256,259,273,336,357,403,406,408,410,414,418,422,436,510,603,632,636,638,644,646,654,683,693,704,715,732,734,736,743,752,764,767,769,783,899,932-933,945,949,966,1052,1353,1468,1487,1492,1494,1498,1501,1504,1510,1512,1524,1536,1540,1542,1548,1557,1562,1576,1581,1622,1637,1643,1649,1655,1677,1679,1683,1692,1697,1703,1772,1774,1782,1784,1791,1795,1797,1983,2024,2056,2088,2093,2108,2116,2127,2133,2135,2137,2234,2255,2386,2456,2550,2621,2630,2635,2647,2654,2677,2684,2694,2721,2755,2782,2806,2812,2821,2843,2871,2903,2951,2990,3047,3081,3127,3160,3182,3221,3280,3323,3448,3485,3538,3569,3594,3617,3633,3657,3682,3742,3761,3777,3832-3872,3874,3876,3878-3879,3881-3883,3885,3911,3916,3935-3950
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "6e54006fe6dcf6f7e2682cba92eb001d92e67c1b",
+  "prompts": {},
+  "sessions": {
+    "s_48c54f187652d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c175-f0b6-7af3-83f5-a9501d78f918",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
+        "tlab.token_usage.cache_read_tokens": "26031198",
+        "tlab.session_started_at": "2026-12-29T11:01:02Z",
+        "tlab.token_usage.input_tokens": "365727",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "62683",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":101,\"state\":\"available\",\"buckets\":[[1798542000,89865,4012,1477526,0],[1798545600,71567,33914,4767110,0],[1798549200,34356,1538,2147031,0],[1798552800,60446,5221,8371114,0],[1798556400,109493,17998,9268417,0]]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "src/courtyard/index.html",
+      "new_path": "src/courtyard/index.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_48c54f187652d7",
+            "lines": 214
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_48c54f187652d7",
+            "lines": 199
+          }
+        ]
+      }
+    }
+  ]
+}
