@@ -1,0 +1,192 @@
+.gitignore
+  s_cdf3e3db579ed6::t_58b77ce1eb630f 1-3
+.gitlab-ci.yml
+  s_cdf3e3db579ed6::t_2ba3bf86402666 1-13
+build.mjs
+  s_cdf3e3db579ed6::t_70a0c70a7b951e 1-41
+src/shared/architecture.js
+  s_cdf3e3db579ed6::t_13c8fb5f169857 1-169
+src/shared/controls.js
+  s_cdf3e3db579ed6::t_be47f21a3f7cf1 1-173
+src/shared/engine.js
+  s_cdf3e3db579ed6::t_0dec926451ce5f 1-129
+src/shared/template.html
+  s_cdf3e3db579ed6::t_cb6e752b00ec09 1-113
+src/shared/vegetation.js
+  s_cdf3e3db579ed6::t_176e5e0f91206c 1-85
+src/village/config.js
+  s_cdf3e3db579ed6::t_3cb4b01341c1bb 1-8
+src/village/land.js
+  s_cdf3e3db579ed6::t_1f3f407038f9cd 1-167
+src/village/layout.js
+  s_cdf3e3db579ed6::t_6ffba9ffb4df9b 1-109
+src/village/street.js
+  s_cdf3e3db579ed6::t_6d986fd6fb8c1a 1-94
+vendor/three-LICENSE
+  s_cdf3e3db579ed6::t_248279007e064e 1-21
+vendor/three.min.js
+  s_cdf3e3db579ed6::t_481f9596e44cbb 1-6
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "461b15d602cb4313ef2cb552a672591289af73d6",
+  "prompts": {},
+  "sessions": {
+    "s_cdf3e3db579ed6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c0f2-2c7e-7f72-a67e-23165dd801c1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ritajie <ritajie@users.noreply.github.com>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,46104,8418,3426830,0]]}",
+        "tlab.token_usage.input_tokens": "122726",
+        "tlab.session_started_at": "2026-12-29T08:37:06Z",
+        "tlab.token_usage.cache_read_tokens": "5471757",
+        "tlab.token_usage.output_tokens": "32090",
+        "tlab.token_usage.cache_creation_tokens": "0"
+      }
+    }
+  },
+  "changes": [
+    {
+      "new_path": ".gitignore",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "new_path": ".gitlab-ci.yml",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 13
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "build.mjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 41
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/architecture.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 169
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/controls.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 173
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/engine.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 129
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/template.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 113
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/vegetation.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 85
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/village/config.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 8
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/village/land.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 167
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/village/layout.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 109
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/village/street.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 94
+          }
+        ]
+      }
+    }
+  ],
+  "excluded": {
+    "additions": 27,
+    "deletions": 0
+  }
+}
