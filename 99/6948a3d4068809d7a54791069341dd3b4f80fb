@@ -1,0 +1,338 @@
+README.md
+  s_cdf3e3db579ed6::t_8407eedde4caec 3,13-27,43-44,48
+src/shared/explorer.js
+  s_cdf3e3db579ed6::t_0977982e479a9c 23,27,36-115,119-132,150-217,254,261,264,277,282,287
+  s_cdf3e3db579ed6::t_8407eedde4caec 116-118,135,258-260
+  s_cdf3e3db579ed6::t_c3d88a9caef4d3 20-22
+  s_cdf3e3db579ed6::t_e14915cd591cfa 24-26
+  s_cdf3e3db579ed6::t_d04eb53b3d0787 28-30,33-35
+  s_cdf3e3db579ed6::t_550497ef6a3086 133-134
+  s_cdf3e3db579ed6::t_95c11a01309b55 136-138,147-149
+  s_cdf3e3db579ed6::t_b03ea22009bc34 218-220,251-253
+  s_cdf3e3db579ed6::t_6569e0ae7ef0f0 255-257
+  s_cdf3e3db579ed6::t_547dea50f09ce6 262-263
+  s_cdf3e3db579ed6::t_f0f940f66c80b1 265-267,274-276
+  s_cdf3e3db579ed6::t_d50fd4f4687da8 278-281
+  s_cdf3e3db579ed6::t_0f05530d7447bf 283-286
+  s_cdf3e3db579ed6::t_0ed6ba833f0ad3 1-19,31-32,139-146,221-250,268-273
+build.mjs
+  s_cdf3e3db579ed6::t_8407eedde4caec 3,23,36
+  s_cdf3e3db579ed6::t_7ba3f701db798d 19-20,45
+src/town/land.js
+  s_cdf3e3db579ed6::t_7ba3f701db798d 160
+src/shared/vegetation.js
+  s_cdf3e3db579ed6::t_7ba3f701db798d 74-75
+src/shared/engine.js
+  s_cdf3e3db579ed6::t_0977982e479a9c 11,127-146,153-160
+  s_cdf3e3db579ed6::t_7ba3f701db798d 9,82,90-92
+src/town/street.js
+  s_cdf3e3db579ed6::t_7ba3f701db798d 127
+src/shared/template.html
+  s_cdf3e3db579ed6::t_8407eedde4caec 68-74,77-133,161-173
+  s_cdf3e3db579ed6::t_3258f8ed0b24c9 65-67
+  s_cdf3e3db579ed6::t_dd297d516bc634 174-176
+  s_cdf3e3db579ed6::t_dccbac9f85987b 21,42-64,177-179
+src/shared/architecture.js
+  s_cdf3e3db579ed6::t_7ba3f701db798d 5,131
+src/fields/config.js
+  s_cdf3e3db579ed6::t_6ac2c75aedf6ac 4-5
+src/shared/character.js
+  s_cdf3e3db579ed6::t_debce8586e3590 1-222
+src/shared/controls.js
+  s_cdf3e3db579ed6::t_a8a2a3d11e1c81 4,6,17,26,53,60,62,71,80-82,84-94,109,133,147-149,163,168-171,173
+src/shared/obstacles.js
+  s_cdf3e3db579ed6::t_55f4c9e76f0151 1-121
+src/shared/walk-sky.js
+  s_cdf3e3db579ed6::t_b29034b79bf237 1-53
+src/town/config.js
+  s_cdf3e3db579ed6::t_32d9047df00b2b 5-6
+src/village/config.js
+  s_cdf3e3db579ed6::t_70f66af23749bb 3-4
+test/explore.mjs
+  s_cdf3e3db579ed6::t_8451dab7449777 1-139
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "996948a3d4068809d7a54791069341dd3b4f80fb",
+  "prompts": {},
+  "sessions": {
+    "s_cdf3e3db579ed6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c0f2-2c7e-7f72-a67e-23165dd801c1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ritajie <ritajie@users.noreply.github.com>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":210,\"state\":\"available\",\"buckets\":[[1798531200,14269,2025,202898,0],[1798534800,62353,21647,1842029,0],[1798538400,108073,22957,11471780,0],[1798542000,19680,5856,10759431,0],[1798545600,181220,37287,14753308,0]]}",
+        "tlab.token_usage.cache_read_tokens": "39029446",
+        "tlab.session_started_at": "2026-12-29T08:37:06Z",
+        "tlab.token_usage.output_tokens": "89772",
+        "tlab.token_usage.input_tokens": "385595"
+      }
+    }
+  },
+  "changes": [
+    {
+      "new_path": "src/shared/character.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 222
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/explorer.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 287
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/obstacles.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 121
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "src/shared/walk-sky.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 53
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "test/explore.mjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 139
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 19
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "build.mjs",
+      "new_path": "build.mjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 6
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/fields/config.js",
+      "new_path": "src/fields/config.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 2
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 7
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/shared/architecture.js",
+      "new_path": "src/shared/architecture.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/shared/controls.js",
+      "new_path": "src/shared/controls.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 33
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 27
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/shared/engine.js",
+      "new_path": "src/shared/engine.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 34
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/shared/template.html",
+      "new_path": "src/shared/template.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 110
+          }
+        ]
+      },
+      "deletions": {
+        "human": 36
+      }
+    },
+    {
+      "old_path": "src/shared/vegetation.js",
+      "new_path": "src/shared/vegetation.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/town/config.js",
+      "new_path": "src/town/config.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 2
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 8
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/town/land.js",
+      "new_path": "src/town/land.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/town/street.js",
+      "new_path": "src/town/street.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "src/village/config.js",
+      "new_path": "src/village/config.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 2
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cdf3e3db579ed6",
+            "lines": 6
+          }
+        ]
+      }
+    }
+  ]
+}
