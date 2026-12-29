@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#234b3f">
+<title>__TITLE__ · 卫星图三维预览</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#dce3d7;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#223630;user-select:none;-webkit-user-select:none}
+:root{--gap:22px;--forest:#235c49;--card:rgba(255,255,251,.96);--shadow:0 3px 14px #142c2421,0 1.5px 4px #0c2d2414}
+button{color:inherit;font:inherit;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;font-weight:550;letter-spacing:.02em;transition:background .15s,color .15s,transform .15s;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{background:#e4ede5;color:#15553c}button:focus-visible{outline:3px solid #ecb351;outline-offset:1px}
+button:active{transform:scale(.96)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+#stage{display:block;position:absolute;inset:0;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#source,#bounds{position:absolute;pointer-events:none;max-width:none;box-shadow:0 0 0 8000px #1e2c29}
+#bounds{box-shadow:0 0 0 1.5px #ffffff9e,0 0 0 8000px #1b302b99}
+.card{position:absolute;background:var(--card);box-shadow:var(--shadow);border-radius:14px;border:1px solid #ffffffba;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#scenes{left:var(--gap);top:var(--gap)}
+#choose{padding:6px 14px 6px 8px;height:50px;font-size:17px;letter-spacing:.04em;font-weight:650;gap:10px;border-radius:14px}
+#choose:hover{background:#f6f8f1}
+#logo{width:36px;height:36px;border-radius:10px;overflow:hidden;stroke:none}
+#arrow{width:16px;height:16px;margin-left:4px;stroke:#697e74;transition:transform .2s}
+#choose[aria-expanded=true] #arrow{transform:rotate(180deg)}
+#spots{top:calc(100% + 9px);left:-1px;min-width:calc(100% + 2px);display:grid;gap:2px;padding:5px;z-index:3}
+#spots button{justify-content:flex-start;gap:11px;padding:11px;font-size:14px}
+#spots button[aria-current=true]{background:#e6f0e7;color:var(--forest)}
+#spots button svg{width:18px}
+#spots button .tick{width:15px;margin-left:auto;opacity:0}
+#spots button[aria-current=true] .tick{opacity:1}
+#nav{top:var(--gap);right:var(--gap);display:flex;gap:3px;padding:5px}
+#nav button{height:38px;padding:0 15px;color:#53615b}
+#nav button[aria-pressed=true]{color:#fff;background:var(--forest);box-shadow:0 1px 4px #17362922}
+#tools{right:var(--gap);bottom:var(--gap);display:flex;flex-direction:column;padding:4px;align-items:center;gap:2px}
+#tools button{width:38px;height:39px}#tools svg{width:21px;height:21px}
+#tools b{display:block;height:1px;background:#dfe4de;width:24px}
+#tools button:disabled{opacity:.34;cursor:default;background:transparent}
+#help{display:flex;align-items:center;gap:17px;pointer-events:none;bottom:var(--gap);left:var(--gap);position:absolute;background:rgba(21,38,31,.76);color:white;box-shadow:0 2px 10px #21270416;border-radius:11px;font-size:13px;font-weight:450;padding:11px 15px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#help span{display:flex;align-items:center;gap:6px}
+#help svg{width:17px;height:18px;stroke-width:1.6}
+#help i{height:13px;width:1px;background:#ffffff38}
+#splash{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#f0f2e8;color:var(--forest);z-index:4}
+#splash svg{width:50px;height:50px;border-radius:14px;overflow:hidden;stroke:none}
+#splash span{font-weight:600;letter-spacing:.06em}
+#splash small{font-size:14px;max-width:80vw;text-align:center}
+#help .touch{display:none}
+@media(pointer:coarse){#help .mouse,#help i{display:none}#help .touch{display:flex}}
+@media(max-width:700px){
+ :root{--gap:13px}#nav{gap:1px;padding:4px}#nav button{height:34px;padding:0 11px;font-size:13px}
+ #nav button svg{display:none}#choose{padding:4px 10px 4px 6px;gap:6px;height:42px;font-size:15px}
+ #logo{height:31px;width:31px;border-radius:9px}#arrow{width:14px;margin-left:1px}
+ #help{padding:10px;gap:8px;font-size:11px}#help span{gap:3px}#help svg{width:15px}#tools{padding:3px}
+ #tools button{width:35px;height:36px}#tools svg{width:19px}
+}
+@media(max-width:370px){:root{--gap:8px}#nav button{padding:0 7px}#help svg{display:none}#help{font-size:11px}}
+@media(max-height:425px){:root{--gap:12px}#tools{flex-direction:row}#tools b{height:21px;width:1px}#help{display:none}}
+#swap{top:var(--gap);left:calc(var(--gap) + 181px);height:52px;padding:0 15px;display:flex;align-items:center;gap:7px;color:var(--forest);font-size:14px;font-weight:600;text-decoration:none}
+#swap:hover{background:#e3efe5}
+#scenes{z-index:2}
+@media(max-width:700px){#swap{left:var(--gap);top:calc(53px + var(--gap));height:36px;font-size:13px;border-radius:11px;padding:0 12px}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="mark" viewBox="0 0 36 36">
+  <rect width="36" height="36" rx="10" fill="#235c49"/><circle cx="25" cy="9.7" r="3.3" fill="#f4c16f"/>
+  <path d="M0 19 12 10l13 10v9H0Z" fill="#a7cd8a"/><path d="M13 21 23 14l13 7v16H13Z" fill="#689673"/>
+  <path d="M0 19c12 0 27 7 37 16v2H0Z" fill="#e5efc2"/>
+  <path d="M0 25q10 0 22 11M0 30q6 1 11 6m7-11q9-4 18-4m-11 8q7-3 11-3" stroke="#235c49" stroke-width="2" fill="none"/>
+ </symbol>
+ <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+ <symbol id="top" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 11h18m-11 0v10m5-18v8"/></symbol>
+ <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.4" cy="9" r="1.6"/><path d="m3 17 4-4 3 3 6-6 5 5"/></symbol>
+ <symbol id="house" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 9v11h5v-7h4v7h5V9"/></symbol>
+ <symbol id="field" viewBox="0 0 24 24"><path d="M2 10q10 0 20 11M2 15q6 0 11 6m-11-1 3 1m6-9q6-3 11-3m-6 6 6-1"/><circle cx="8" cy="5" r="2.6"/></symbol>
+ <symbol id="shed" viewBox="0 0 24 24"><path d="M2 20v-9a7 7 0 0 1 14 0v9ZM9 4h6a7 7 0 0 1 7 7v9h-6M7 20v-7h4v7m5-9h6"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="7"/><path d="M5 10h14m-7 0V2"/></symbol>
+</defs>
+</svg>
+<canvas id="stage" tabindex="0" aria-label="三维地图，拖动旋转，右键拖动平移，滚轮缩放，双击靠近。方向键可平移。"></canvas>
+<div id="bounds" hidden></div>
+<img id="source" hidden draggable="false" alt="所提供的卫星原图" data-src="__PHOTO__">
+<nav class="card" id="nav" aria-label="切换画面">
+ <button id="three" aria-pressed="true"><svg><use href="#cube"/></svg>三维</button>
+ <button id="plan" aria-pressed="false"><svg><use href="#top"/></svg>俯视</button>
+ <button id="photoView" aria-pressed="false"><svg><use href="#photo"/></svg>原图</button>
+</nav>
+<div class="card" id="scenes">
+ <button id="choose" aria-expanded="false" aria-controls="spots" title="选择漫游视角"><svg id="logo"><use href="#mark"/></svg><span id="place">__PLACE__</span><svg id="arrow" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+ <div id="spots" hidden class="card"></div>
+</div>
+__SWAP__
+<div id="tools" class="card">
+ <button id="reset" title="恢复初始视角 (R)" aria-label="恢复初始视角"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1.6 7M3 4v6h6"/></svg></button><b></b>
+ <button id="plus" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15"/></svg></button>
+ <button id="minus" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button><b></b>
+ <button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path id="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+</div>
+<div id="help">
+ <span class="mouse"><svg viewBox="0 0 24 24"><use href="#mouse"/><path d="M6 9q0-6 5.5-6.5V9Z" fill="currentColor"/></svg><span id="hint">左键旋转</span></span><i></i>
+ <span class="mouse" id="panHint"><svg viewBox="0 0 24 24"><use href="#mouse"/><path d="M18 9q0-6-5.5-6.5V9Z" fill="currentColor"/></svg>右键平移</span><i></i>
+ <span class="mouse"><svg viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="7"/><path stroke-width="2.5" d="M12 5v4"/></svg>滚轮缩放</span>
+ <span class="touch" id="touchHint">单指旋转 · 双指平移缩放</span>
+</div>
+<div id="splash"><svg><use href="#mark"/></svg><span>正在搭建场景</span><small id="error"></small></div>
+<script>window.addEventListener('error',function(e){let a=document.getElementById('error');if(a){a.textContent=e.message||'请使用支持 WebGL 的浏览器打开。';a.parentNode.hidden=false}})</script>
+__SCRIPTS__
+</body>
+</html>
